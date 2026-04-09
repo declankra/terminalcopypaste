@@ -10,6 +10,10 @@ Examples:
     <BLANKLINE>
     >>> clean_text("I do not want to over-\\n  engineer this.\\n")
     'I do not want to overengineer this.\\n'
+    >>> "pbpaste" in build_cleanpaste_script()
+    True
+    >>> "@raycast.title Clean Clipboard with Termipaste" in build_raycast_script()
+    True
 """
 
 from __future__ import annotations
@@ -79,6 +83,76 @@ def append_eval(
         handle.write(json.dumps(record, ensure_ascii=True) + "\n")
 
 
+def build_termipaste_wrapper(script_path: Path) -> str:
+    return f"""#!/bin/zsh
+exec /usr/local/bin/python3 "{script_path}" "$@"
+"""
+
+
+def build_cleanpaste_script() -> str:
+    return """#!/bin/zsh
+set -euo pipefail
+pbpaste | "$HOME/bin/termipaste" "$@" | pbcopy
+osascript -e 'display notification "Clipboard cleaned" with title "termipaste"' >/dev/null 2>&1 || true
+echo "clipboard cleaned"
+"""
+
+
+def build_raycast_script() -> str:
+    return """#!/bin/zsh
+# Required parameters:
+# @raycast.schemaVersion 1
+# @raycast.title Clean Clipboard with Termipaste
+# @raycast.mode compact
+#
+# Optional parameters:
+# @raycast.packageName Termipaste
+# @raycast.icon ✂️
+# @raycast.argument1 { "type": "text", "placeholder": "Optional feedback" }
+# @raycast.argument2 { "type": "dropdown", "placeholder": "Rating", "data": [{"title": "needs_work", "value": "needs_work"}, {"title": "good", "value": "good"}, {"title": "bad", "value": "bad"}] }
+#
+# Documentation:
+# Cleans the clipboard in place. If feedback is provided, the run is appended to evals.jsonl.
+
+set -euo pipefail
+
+feedback="${1:-}"
+rating="${2:-needs_work}"
+
+if [[ -n "$feedback" ]]; then
+  pbpaste | "$HOME/bin/termipaste" --feedback "$feedback" --rating "$rating" | pbcopy
+else
+  pbpaste | "$HOME/bin/termipaste" | pbcopy
+fi
+
+osascript -e 'display notification "Clipboard cleaned" with title "termipaste"' >/dev/null 2>&1 || true
+echo "Clipboard cleaned"
+"""
+
+
+def install(home_dir: Path) -> list[Path]:
+    bin_dir = home_dir / "bin"
+    raycast_dir = home_dir / ".raycast" / "scripts"
+    script_path = Path(__file__).resolve()
+
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    raycast_dir.mkdir(parents=True, exist_ok=True)
+
+    targets = {
+        bin_dir / "termipaste": build_termipaste_wrapper(script_path),
+        bin_dir / "cleanpaste": build_cleanpaste_script(),
+        raycast_dir / "termipaste-clipboard.sh": build_raycast_script(),
+    }
+
+    written: list[Path] = []
+    for path, content in targets.items():
+        path.write_text(content, encoding="utf-8")
+        path.chmod(0o755)
+        written.append(path)
+
+    return written
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Clean terminal-pasted prose and optionally log feedback for evals."
@@ -98,12 +172,22 @@ def build_parser() -> argparse.ArgumentParser:
         default=str(DEFAULT_EVALS_PATH),
         help="Path to the JSONL eval log.",
     )
+    parser.add_argument(
+        "--install",
+        action="store_true",
+        help="Install global CLI wrappers and a Raycast script command.",
+    )
     return parser
 
 
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+
+    if args.install:
+        for path in install(Path.home()):
+            print(f"installed {path}")
+        return 0
 
     raw_text = sys.stdin.read()
     if not raw_text:
