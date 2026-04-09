@@ -5,7 +5,7 @@
   "title": "TerminalCopyPaste",
   "description": "Clean terminal-pasted prose from the clipboard and log feedback examples.",
   "icon": "icon.png",
-  "author": "REPLACE_WITH_YOUR_RAYCAST_USERNAME",
+  "author": "declankra",
   "license": "MIT",
   "platforms": [
     "macOS"
