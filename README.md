@@ -1,1 +1,1 @@
-I walk into a terminal and ChatGPT has turned this operation into a format, but I should really be automating it, so this is that.
+I work from the terminal, put formatting is bad, and ChatGPT has turned into a 'format this', so I should really be automating it, so this is that.
