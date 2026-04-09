@@ -12,7 +12,7 @@ Examples:
     'I do not want to overengineer this.\\n'
     >>> "pbpaste" in build_cleanpaste_script()
     True
-    >>> "@raycast.title Clean Clipboard with Termipaste" in build_raycast_script()
+    >>> "@raycast.title Clean Clipboard with TerminalCopyPaste" in build_raycast_script()
     True
 """
 
@@ -83,7 +83,7 @@ def append_eval(
         handle.write(json.dumps(record, ensure_ascii=True) + "\n")
 
 
-def build_termipaste_wrapper(script_path: Path) -> str:
+def build_terminalcopypaste_wrapper(script_path: Path) -> str:
     return f"""#!/bin/zsh
 exec /usr/local/bin/python3 "{script_path}" "$@"
 """
@@ -92,8 +92,8 @@ exec /usr/local/bin/python3 "{script_path}" "$@"
 def build_cleanpaste_script() -> str:
     return """#!/bin/zsh
 set -euo pipefail
-pbpaste | "$HOME/bin/termipaste" "$@" | pbcopy
-osascript -e 'display notification "Clipboard cleaned" with title "termipaste"' >/dev/null 2>&1 || true
+pbpaste | "$HOME/bin/terminalcopypaste" "$@" | pbcopy
+osascript -e 'display notification "Clipboard cleaned" with title "terminalcopypaste"' >/dev/null 2>&1 || true
 echo "clipboard cleaned"
 """
 
@@ -102,11 +102,11 @@ def build_raycast_script() -> str:
     return """#!/bin/zsh
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title Clean Clipboard with Termipaste
+# @raycast.title Clean Clipboard with TerminalCopyPaste
 # @raycast.mode compact
 #
 # Optional parameters:
-# @raycast.packageName Termipaste
+# @raycast.packageName TerminalCopyPaste
 # @raycast.icon ✂️
 # @raycast.argument1 { "type": "text", "placeholder": "Optional feedback" }
 # @raycast.argument2 { "type": "dropdown", "placeholder": "Rating", "data": [{"title": "needs_work", "value": "needs_work"}, {"title": "good", "value": "good"}, {"title": "bad", "value": "bad"}] }
@@ -120,12 +120,12 @@ feedback="${1:-}"
 rating="${2:-needs_work}"
 
 if [[ -n "$feedback" ]]; then
-  pbpaste | "$HOME/bin/termipaste" --feedback "$feedback" --rating "$rating" | pbcopy
+  pbpaste | "$HOME/bin/terminalcopypaste" --feedback "$feedback" --rating "$rating" | pbcopy
 else
-  pbpaste | "$HOME/bin/termipaste" | pbcopy
+  pbpaste | "$HOME/bin/terminalcopypaste" | pbcopy
 fi
 
-osascript -e 'display notification "Clipboard cleaned" with title "termipaste"' >/dev/null 2>&1 || true
+osascript -e 'display notification "Clipboard cleaned" with title "terminalcopypaste"' >/dev/null 2>&1 || true
 echo "Clipboard cleaned"
 """
 
@@ -139,9 +139,9 @@ def install(home_dir: Path) -> list[Path]:
     raycast_dir.mkdir(parents=True, exist_ok=True)
 
     targets = {
-        bin_dir / "termipaste": build_termipaste_wrapper(script_path),
+        bin_dir / "terminalcopypaste": build_terminalcopypaste_wrapper(script_path),
         bin_dir / "cleanpaste": build_cleanpaste_script(),
-        raycast_dir / "termipaste-clipboard.sh": build_raycast_script(),
+        raycast_dir / "terminalcopypaste-clipboard.sh": build_raycast_script(),
     }
 
     written: list[Path] = []

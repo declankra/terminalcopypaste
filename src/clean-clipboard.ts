@@ -8,7 +8,7 @@ type Arguments = {
   rating?: "good" | "needs_work" | "bad";
 };
 
-const EVALS_PATH = path.join(homedir(), "Code", "termipaste", "evals.jsonl");
+const EVALS_PATH = path.join(homedir(), "Code", "terminalcopypaste", "evals.jsonl");
 
 function cleanText(text: string): string {
   let normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\t/g, "  ");

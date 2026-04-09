@@ -1,11 +1,11 @@
 {
-  "name": "termipaste",
+  "name": "terminalcopypaste",
   "version": "0.1.0",
   "private": true,
-  "title": "Termipaste",
+  "title": "TerminalCopyPaste",
   "description": "Clean terminal-pasted prose from the clipboard and log feedback examples.",
-  "icon": "assets/icon.png",
-  "author": "macbook",
+  "icon": "icon.png",
+  "author": "REPLACE_WITH_YOUR_RAYCAST_USERNAME",
   "license": "MIT",
   "platforms": [
     "macOS"
@@ -18,7 +18,7 @@
     {
       "name": "clean-clipboard",
       "title": "Clean Clipboard",
-      "description": "Clean the current clipboard with Termipaste",
+      "description": "Clean the current clipboard with TerminalCopyPaste",
       "mode": "no-view",
       "arguments": [
         {
@@ -61,6 +61,7 @@
     "build": "ray build -e dist",
     "dev": "ray develop",
     "fix-lint": "ray lint --fix",
-    "lint": "ray lint"
+    "lint": "ray lint",
+    "publish": "ray publish"
   }
 }
