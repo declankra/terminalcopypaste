@@ -4,8 +4,12 @@
   "private": true,
   "title": "Termipaste",
   "description": "Clean terminal-pasted prose from the clipboard and log feedback examples.",
+  "icon": "assets/icon.png",
   "author": "macbook",
   "license": "MIT",
+  "platforms": [
+    "macOS"
+  ],
   "categories": [
     "Developer Tools",
     "Productivity"
